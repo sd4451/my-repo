@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cane Supervisor Full Mock Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        .opt-btn:hover { border-color: #ef4444; background-color: #fef2f2; }
+        .opt-selected { border-color: #ef4444 !important; background-color: #fee2e2 !important; }
+        .hide { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-red-700 text-white shadow-md p-3 flex justify-between items-center shrink-0">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-leaf text-xl text-green-300"></i>
+            <div>
+                <h1 class="text-lg md:text-xl font-extrabold tracking-wide">TARGET WITH SAH</h1>
+                <p class="text-xs text-red-100 font-medium">Cane Supervisor Full Mock Test (1 to 100)</p>
+            </div>
+        </div>
+        <div class="flex space-x-4 items-center">
+            <div class="bg-red-900 px-3 py-1.5 rounded-md border border-red-500 flex items-center space-x-2">
+                <i class="fa-regular fa-clock text-amber-300"></i>
+                <span id="timer-display" class="font-mono text-base font-bold tracking-wider">120:00</span>
+            </div>
+            <button onclick="confirmSubmit()" class="bg-green-500 hover:bg-green-600 px-4 py-1.5 rounded-lg font-bold shadow transition">Submit Test</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-2 py-3 flex-grow flex flex-col md:flex-row gap-3 overflow-hidden">
+        <div class="flex-grow bg-white rounded-xl shadow border border-slate-200 flex flex-col overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 p-3 rounded-t-xl flex justify-between items-center shrink-0">
+                <div>
+                    <span id="sec-badge" class="bg-red-100 text-red-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase"></span>
+                    <h2 id="q-num" class="text-sm font-bold text-slate-500 mt-1.5"></h2>
+                </div>
+                <button onclick="clearResponse()" class="text-xs bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 px-3 py-1.5 rounded transition shadow-sm">Clear Response</button>
+            </div>
+            <div class="p-4 flex-grow overflow-y-auto custom-scrollbar">
+                <div class="mb-5">
+                    <div id="q-hi" class="text-base font-bold text-slate-800 leading-relaxed mb-2"></div>
+                    <div id="q-en" class="text-sm text-slate-600 italic border-l-4 border-red-300 pl-3 leading-relaxed"></div>
+                </div>
+                <div id="opts-container" class="space-y-2.5"></div>
+            </div>
+            <div class="bg-slate-50 border-t border-slate-200 p-3 rounded-b-xl flex justify-between items-center shrink-0">
+                <button onclick="navigate(-1)" id="prev-btn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2 rounded font-bold transition">Previous</button>
+                <button onclick="navigate(1)" id="next-btn" class="bg-red-600 hover:bg-red-700 text-white px-7 py-2 rounded font-bold transition shadow">Next</button>
+            </div>
+        </div>
+
+        <div class="w-full md:w-72 bg-white rounded-xl shadow border border-slate-200 flex flex-col shrink-0 overflow-hidden">
+            <h3 class="font-bold text-slate-800 text-sm p-3 border-b bg-slate-50 flex justify-between items-center shrink-0">
+                <span><i class="fa-solid fa-list-ol mr-2 text-red-600"></i>Palette</span>
+                <span id="attempted-count" class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-bold">0 / 100</span>
+            </h3>
+            <div class="p-3 shrink-0 border-b">
+                <select id="sec-filter" onchange="renderPalette()" class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 text-xs font-bold text-slate-700">
+                    <option value="all">All Sections (1-100)</option>
+                    <option value="0">1. Crop Science (1-25)</option>
+                    <option value="1">2. Biotech & Breeding (26-35)</option>
+                    <option value="2">3. Soil & Water (36-50)</option>
+                    <option value="3">4. Ag Extension (51-55)</option>
+                    <option value="4">5. Ag Economics (56-60)</option>
+                    <option value="5">6. Animal Husbandry (61-65)</option>
+                    <option value="6">7. Computer & IT (66-80)</option>
+                    <option value="7">8. UP GK (81-100)</option>
+                </select>
+            </div>
+            <div class="p-2 flex-grow overflow-y-auto custom-scrollbar">
+                <div id="palette-grid" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="res-modal" class="fixed inset-0 bg-slate-900/95 z-50 hide overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden my-2">
+            <div class="bg-red-700 text-white p-5 text-center">
+                <h2 class="text-2xl font-black tracking-wide">TARGET WITH SAH - FINAL SCORECARD</h2>
+            </div>
+            <div class="p-5 bg-slate-50 border-b border-slate-200">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                    <div class="bg-white p-3 rounded-lg shadow-sm border"><div class="text-slate-500 text-xs font-bold uppercase">Total Score</div><div id="r-score" class="text-2xl font-black text-red-600 mt-1">0/100</div></div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm border"><div class="text-slate-500 text-xs font-bold uppercase">Accuracy</div><div id="r-acc" class="text-2xl font-black text-blue-600 mt-1">0%</div></div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm border"><div class="text-slate-500 text-xs font-bold uppercase">Correct/Wrong</div><div id="r-cw" class="text-xl font-black mt-1">0 / 0</div></div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm border"><div class="text-slate-500 text-xs font-bold uppercase">Unattempted</div><div id="r-un" class="text-2xl font-black text-amber-500 mt-1">0</div></div>
+                </div>
+            </div>
+            <div class="p-5">
+                <div class="overflow-x-auto rounded-lg border shadow-sm mb-5">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-100 text-slate-700 font-bold">
+                            <tr><th class="p-2.5">Subject</th><th class="p-2.5 text-center">Total</th><th class="p-2.5 text-center text-green-700">Correct</th><th class="p-2.5 text-center text-red-700">Wrong</th><th class="p-2.5 text-center">Score</th></tr>
+                        </thead>
+                        <tbody id="r-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
+                <div id="exps-list" class="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar p-2 bg-slate-50 border rounded-lg"></div>
+                <div class="mt-5 text-center">
+                    <button onclick="location.reload()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-8 py-2.5 rounded shadow transition">Restart Test</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const SECS = [
+    {id:0, n:"Crop Science", t:25}, {id:1, n:"Biotech & Plant Breeding", t:10},
+    {id:2, n:"Soil & Water Cons.", t:15}, {id:3, n:"Agriculture Extension", t:5},
+    {id:4, n:"Ag. Economics & Schemes", t:5}, {id:5, n:"Dairy & Animal Husbandry", t:5},
+    {id:6, n:"Computer & IT", t:15}, {id:7, n:"UP General Knowledge", t:20}
+];
+
+const dbPart1 = [
+    /* --- CROP SCIENCE (1-25) --- */
+    {s:0, h:"(Matching) 4-वे मैचिंग: फसलों को उनके वानस्पतिक नाम से मिलाएँ:\nA. धान  B. गेहूँ  C. चना  D. मक्का\n1. Zea mays  2. Cicer arietinum  3. Oryza sativa  4. Triticum aestivum", e:"Match 4-way: Crops with Botanical names:\nA. Rice B. Wheat C. Chickpea D. Maize\n1. Zea mays 2. Cicer arietinum 3. Oryza sativa 4. Triticum aestivum", o:["A-3, B-4, C-1, D-2 (A-3, B-4, C-1, D-2)","A-4, B-3, C-2, D-1 (A-4, B-3, C-2, D-1)","A-3, B-4, C-2, D-1 (A-3, B-4, C-2, D-1)","A-1, B-2, C-3, D-4 (A-1, B-2, C-3, D-4)"], a:2, x:"धान (Oryza sativa), गेहूँ (Triticum aestivum), चना (Cicer arietinum), मक्का (Zea mays)।", xe:"Rice(3), Wheat(4), Chickpea(2), Maize(1)."},
+    {s:0, h:"(Assertion-Reason) A: जीरो टिलेज में मृदा अपरदन कम होता है। R: क्योंकि इसमें फसल के अवशेष सतह पर छोड़ दिए जाते हैं।", e:"A: Zero tillage reduces soil erosion. R: Because crop residues are left on the surface.", o:["A सही, R गलत है (A is true, R is false)","A गलत, R सही है (A is false, R is true)","A और R दोनों सही हैं, R सही व्याख्या है (Both true, R is correct exp)","A और R दोनों सही हैं, R गलत व्याख्या है (Both true, R is wrong exp)"], a:2, x:"सतह पर मौजूद अवशेष (residues) मिट्टी को पानी और हवा के कटाव से बचाते हैं।", xe:"Surface residues protect the soil from wind and water erosion."},
+    {s:0, h:"धान की श्री विधि (SRI) में प्रति हेक्टेयर बीज दर कितनी होती है?", e:"What is the seed rate per hectare in the SRI method of rice?", o:["20-25 किग्रा (20-25 kg)","10-12 किग्रा (10-12 kg)","15-20 किग्रा (15-20 kg)","5-6 किग्रा (5-6 kg)"], a:3, x:"SRI विधि में केवल 5-6 किग्रा बीज प्रति हेक्टेयर लगता है।", xe:"SRI requires significantly less seed, only 5-6 kg/ha."},
+    {s:0, h:"(Multi-statement) 1. मक्का एक C4 पौधा है। 2. गेहूँ एक C3 पौधा है। 3. C4 पौधों में प्रकाश श्वसन (Photorespiration) अधिक होता है। सही कथन चुनें:", e:"1. Maize is C4. 2. Wheat is C3. 3. C4 plants have high photorespiration. Choose correct:", o:["केवल 1 और 2 (Only 1 and 2)","केवल 2 और 3 (Only 2 and 3)","केवल 1 और 3 (Only 1 and 3)","1, 2 और 3 सभी (All 1, 2, 3)"], a:0, x:"कथन 3 गलत है क्योंकि C4 पौधों में प्रकाश श्वसन नगण्य (negligible) होता है।", xe:"Statement 3 is wrong; C4 plants have negligible photorespiration."},
+    {s:0, h:"सरसों कुल की फसलों में पाया जाने वाला पूर्ण जड़ परजीवी खरपतवार कौन-सा है?", e:"Which is the total root parasitic weed found in mustard crops?", o:["स्ट्राइगा (Striga)","ओरोबैंकी (Orobanche)","कुस्कुटा (Cuscuta)","लोरेन्थस (Loranthus)"], a:1, x:"ओरोबैंकी (Broomrape) सरसों का पूर्ण जड़ परजीवी है।", xe:"Orobanche is a total root parasite affecting crucifers."},
+    {s:0, h:"गन्ने की बुवाई से पूर्व उसके टुकड़ों (Setts) को किस रसायन से उपचारित किया जाता है?", e:"Sugarcane setts are treated with which chemical before planting?", o:["एगॉल या एरेटान (Agallol or Aretan)","थाइरम (Thiram)","कैप्टान (Captan)","मैनकोजेब (Mancozeb)"], a:0, x:"रेड रॉट बीमारी से बचाव के लिए 0.25 प्रतिशत एगॉल का प्रयोग होता है।", xe:"Treated with 0.25 percent Agallol/Aretan to prevent fungal diseases."},
+    {s:0, h:"कपास में 'गुलाबी सुंडी' (Pink Bollworm) मुख्य रूप से पौधे के किस भाग को नुकसान पहुँचाती है?", e:"Pink Bollworm primarily damages which part of the cotton plant?", o:["पत्तियां (Leaves)","जड़ें (Roots)","तना (Stem)","डोडी एवं कलियां (Bolls and squares)"], a:3, x:"यह डोडी (bolls) में छेद करके रुई की गुणवत्ता खराब कर देती है।", xe:"It bores into bolls and squares, reducing lint quality."},
+    {s:0, h:"वर्मीकंपोस्ट (Vermicompost) में सामान्यतः नाइट्रोजन की कितनी प्रतिशत मात्रा पाई जाती है?", e:"What is the general percentage of nitrogen in Vermicompost?", o:["0.5% - 0.75%","3.0% - 4.5%","1.2% - 1.6%","5.0% - 6.0%"], a:2, x:"वर्मीकंपोस्ट में 1.2-1.6 प्रतिशत N, 1.8-2.2 प्रतिशत P, और 0.5-0.75 प्रतिशत K होता है।", xe:"Vermicompost contains approx 1.2-1.6 percent Nitrogen."},
+    {s:0, h:"अन्तर-फसली (Intercropping) प्रणाली में LER (Land Equivalent Ratio) 1 से अधिक होने का क्या अर्थ है?", e:"What does LER > 1 indicate in an intercropping system?", o:["उपज हानि (Yield loss)","समान उपज (Equal yield)","बीमारी का प्रकोप (Disease outbreak)","उपज लाभ / जैविक लाभ (Yield / Biological advantage)"], a:3, x:"LER 1 से अधिक होना दर्शाता है कि एकल फसल की तुलना में अन्तर-फसली अधिक लाभदायक है।", xe:"LER > 1 indicates intercropping is more productive than monoculture."},
+    {s:0, h:"(Matching) बीजों के टैग के रंग मिलाएँ:\nA. प्रजनक (Breeder) B. आधार (Foundation) C. प्रमाणित (Certified)\n1. सफेद  2. नीला  3. सुनहरा पीला", e:"Match Seed Tag Colors:\nA. Breeder B. Foundation C. Certified\n1. White 2. Blue 3. Golden Yellow", o:["A-2, B-1, C-3 (A-2, B-1, C-3)","A-3, B-1, C-2 (A-3, B-1, C-2)","A-1, B-2, C-3 (A-1, B-2, C-3)","A-3, B-2, C-1 (A-3, B-2, C-1)"], a:1, x:"प्रजनक-सुनहरा पीला(3), आधार-सफेद(1), प्रमाणित-नीला(2)।", xe:"Breeder=Golden Yellow, Foundation=White, Certified=Azure Blue."},
+    {s:0, h:"सत्य आलू बीज (True Potato Seed - TPS) तकनीक किसके द्वारा विकसित की गई थी?", e:"True Potato Seed (TPS) technique was developed by?", o:["डॉ. एम. एस. स्वामीनाथन (Dr. M. S. Swaminathan)","डॉ. बी. पी. पाल (Dr. B. P. Pal)","डॉ. एस. रामानुजन (Dr. S. Ramanujan)","डॉ. आर. एस. परोदा (Dr. R. S. Paroda)"], a:2, x:"CPRI में डॉ. रामानुजन द्वारा वायरस मुक्त आलू हेतु TPS तकनीक विकसित की गई।", xe:"Developed by Dr. S. Ramanujan for virus-free potato production."},
+    {s:0, h:"बाजरा का 'अरगट' (Ergot) रोग किस सूक्ष्मजीव के कारण होता है?", e:"Ergot disease of Pearl Millet is caused by which microorganism?", o:["जीवाणु (Bacteria)","विषाणु (Virus)","कवक - क्लेविसेप्स (Fungus - Claviceps)","निमेटोड (Nematode)"], a:2, x:"अरगट रोग क्लेविसेप्स फ्यूजीफॉर्मिस (कवक) द्वारा होता है।", xe:"Caused by the fungus Claviceps fusiformis."},
+    {s:0, h:"वाष्पोत्सर्जन रोधी (Anti-transpirant) रसायनों में 'रंध्र बंद करने वाले' (Stomatal closing type) का उदाहरण है:", e:"Example of Stomatal-closing type anti-transpirant chemical:", o:["मोम (Wax)","काओलिन (Kaolin)","PMA (Phenyl Mercuric Acetate)","साइकोसेल (Cycocel)"], a:2, x:"PMA रंध्रों को आंशिक रूप से बंद कर देता है।", xe:"PMA partially closes stomata to reduce water loss."},
+    {s:0, h:"टमाटर में 'ब्लॉसम एंड रॉट' (Blossom End Rot) रोग किस तत्व की कमी से होता है?", e:"Blossom End Rot in tomato is caused by the deficiency of?", o:["पोटाश (Potash)","कैल्शियम (Calcium)","जिंक (Zinc)","बोरॉन (Boron)"], a:1, x:"यह फल के निचले सिरे पर कैल्शियम की कमी के कारण होता है।", xe:"It is a physiological disorder caused by Calcium deficiency."},
+    {s:0, h:"(Multi-statement) 1. जीरा (Cumin) की बीज दर 12-15 किग्रा/हेक्टेयर होती है। 2. आम में मालफॉर्मैशन नियंत्रण हेतु NAA का छिड़काव करते हैं।", e:"1. Seed rate of Cumin is 12-15 kg/ha. 2. NAA is sprayed to control Mango Malformation.", o:["केवल 1 सही है (Only 1 is correct)","दोनों गलत हैं (Both are wrong)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)","केवल 2 सही है (Only 2 is correct)"], a:2, x:"दोनों कृषि तथ्य पूरी तरह से सही हैं।", xe:"Both agricultural facts are completely correct."},
+    {s:0, h:"शून्य ऊर्जा शीत कक्ष (Zero Energy Cool Chamber - ZECC) किस सिद्धांत पर कार्य करता है?", e:"Zero Energy Cool Chamber (ZECC) works on which principle?", o:["वैक्यूम कूलिंग (Vacuum Cooling)","वाष्पीकरण शीतलन (Evaporative Cooling)","प्रशीतन चक्र (Refrigeration Cycle)","सौर तापन (Solar Heating)"], a:1, x:"ZECC ईंट और बालू की नमी के वाष्पीकरण से शीतलता उत्पन्न करता है।", xe:"Works on the principle of evaporative cooling to store perishables."},
+    {s:0, h:"सोयाबीन के बीजोपचार के लिए कौन-सी राइजोबियम (Rhizobium) प्रजाति सबसे उपयुक्त है?", e:"Which Rhizobium species is most suitable for Soybean seed treatment?", o:["R. leguminosarum","R. trifolii","R. japonicum","R. meliloti"], a:2, x:"सोयाबीन के लिए R. japonicum और बरसीम के लिए R. trifolii प्रयुक्त होता है।", xe:"R. japonicum is specific to soybean root nodulation."},
+    {s:0, h:"फसल सघनता (Cropping Intensity) ज्ञात करने का सही सूत्र क्या है?", e:"What is the correct formula to calculate Cropping Intensity?", o:["(शुद्ध बोया क्षेत्र / कुल बोया क्षेत्र) x 100 ((Net Sown / Gross Cropped) x 100)","कुल उपज / शुद्ध क्षेत्र (Total Yield / Net Area)","(कुल बोया गया क्षेत्र / शुद्ध बोया गया क्षेत्र) x 100 ((Gross Cropped / Net Sown) x 100)","कुल लागत / कुल क्षेत्र (Total Cost / Total Area)"], a:2, x:"फसल सघनता = (सकल बोया गया क्षेत्र / शुद्ध बोया गया क्षेत्र) x 100।", xe:"Formula: (Gross Cropped Area / Net Sown Area) * 100."},
+    {s:0, h:"प्राथमिक जुताई (Primary Tillage) के लिए मुख्य रूप से किस उपकरण का प्रयोग किया जाता है?", e:"Which implement is primarily used for Primary Tillage?", o:["कल्टीवेटर (Cultivator)","मोल्ड बोर्ड प्लाऊ (MB Plough)","हैरो (Harrow)","रोटावेटर (Rotavator)"], a:1, x:"MB Plough मिट्टी पलटने वाला हल है जो प्राथमिक जुताई के काम आता है।", xe:"MB Plough is used for deep inversion and primary tillage."},
+    {s:0, h:"(Assertion-Reason) A: गन्ने में 'अंधी गुड़ाई' (Blind Hoeing) की जाती है। R: यह गन्ने के पकने पर चीनी की मात्रा बढ़ाने के लिए की जाती है।", e:"A: 'Blind Hoeing' is practiced in sugarcane. R: It is done to increase sugar content at maturity.", o:["A गलत है, R सही है (A is false, R is true)","A सही है, R गलत है (A is true, R is false)","A और R दोनों सही हैं (Both are true)","दोनों गलत हैं (Both are false)"], a:1, x:"अंधी गुड़ाई अंकुरण से पहले पपड़ी तोड़ने के लिए की जाती है, पकने पर नहीं। अतः R गलत है।", xe:"Blind hoeing breaks soil crust before emergence, not for sugar content at maturity."},
+    {s:0, h:"मूँगफली में 'पॉपिंग' (Popping - खाली फलियां) किस पोषक तत्व की कमी से होती है?", e:"Popping (empty pods) in groundnut is caused by the deficiency of?", o:["सल्फर (Sulphur)","लोहा (Iron)","पोटाश (Potassium)","कैल्शियम (Calcium)"], a:3, x:"कैल्शियम की कमी से मूँगफली में दाने नहीं बनते। इसके लिए जिप्सम डालते हैं।", xe:"Calcium deficiency prevents kernel formation inside the pod."},
+    {s:0, h:"जूट (Jute) में रेटिंग (सड़ाने की प्रक्रिया) के लिए जल का आदर्श तापमान कितना होना चाहिए?", e:"Ideal water temperature for the retting process of Jute?", o:["10°C - 15°C","34°C - 38°C","45°C - 50°C","20°C - 25°C"], a:1, x:"जूट की रेटिंग 34°C पर सूक्ष्मजीवों द्वारा सबसे अच्छी होती है।", xe:"Microbial retting is optimal at temperatures around 34°C - 38°C."},
+    {s:0, h:"हार्वेस्ट इंडेक्स (Harvest Index) का सूत्र क्या है?", e:"What is the formula for Harvest Index (HI)?", o:["(जैविक उपज / आर्थिक उपज) x 100 ((Bio / Econ) x 100)","(आर्थिक उपज / जैविक उपज) x 100 ((Econ / Bio) x 100)","कुल क्षेत्र / कुल उपज (Total Area / Total Yield)","कुल उपज / लागत (Total Yield / Cost)"], a:1, x:"HI = (आर्थिक उपज / जैविक उपज) x 100", xe:"Harvest Index is the ratio of economic yield to biological yield."},
+    {s:0, h:"गेहूँ की बुवाई के लिए कतार से कतार की सामान्य दूरी कितनी रखी जाती है?", e:"What is the normal row-to-row spacing for wheat sowing?", o:["22.5 सेमी (22.5 cm)","10.0 सेमी (10.0 cm)","45.0 सेमी (45.0 cm)","30.0 सेमी (30.0 cm)"], a:0, x:"गेहूँ के लिए सामान्य पंक्ति दूरी 22.5 सेमी रखी जाती है।", xe:"Normal row spacing for wheat is 22.5 cm."},
+    {s:0, h:"भारत में सबसे ज्यादा उगाई जाने वाली दलहनी (Pulse) फसल कौन-सी है?", e:"Which is the most widely grown pulse crop in India?", o:["अरहर (Pigeonpea)","मूँग (Greengram)","चना (Chickpea)","उड़द (Blackgram)"], a:2, x:"चना (Chickpea) भारत की सबसे प्रमुख दलहनी फसल है।", xe:"Chickpea (Gram) occupies the highest area among pulses in India."},
+
+    /* --- BIOTECH & PLANT BREEDING (26-35) --- */
+    {s:1, h:"डीएनए (DNA) को विशिष्ट अनुक्रमों पर काटने वाले एन्जाइम को क्या कहते हैं?", e:"Enzymes that cut DNA at specific recognition sequences are called:", o:["पॉलीमरेज़ (Polymerases)","रिस्ट्रिक्शन एंडोन्यूक्लिएज (Restriction Endonucleases)","लाइगेज़ (Ligases)","हेलिकेज़ (Helicases)"], a:1, x:"इन्हें आनुवंशिक इंजीनियरिंग में 'आणविक कैंची' (Molecular scissors) कहा जाता है।", xe:"Restriction Endonucleases function as molecular scissors."},
+    {s:1, h:"(Multi-statement) 1. मेंडलीय द्विसंकर क्रॉस (Dihybrid) का F2 फीनोटाइपिक अनुपात 9:3:3:1 है। 2. यह 'स्वतंत्र अपव्यूहन' (Independent Assortment) के नियम को दर्शाता है।", e:"1. F2 phenotypic ratio of Mendelian Dihybrid cross is 9:3:3:1. 2. It demonstrates the Law of Independent Assortment.", o:["केवल 1 सही है (Only 1 is correct)","केवल 2 सही है (Only 2 is correct)","दोनों गलत हैं (Both are wrong)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)"], a:3, x:"दोनों कथन मेंडल के नियमों के अनुसार पूर्णतः सत्य हैं।", xe:"Both statements accurately reflect Mendelian genetics."},
+    {s:1, h:"व्यावसायिक संकर बीज उत्पादन (Hybrid Seed Production) में 'CGMS' प्रणाली का मुख्य लाभ क्या है?", e:"Main advantage of CGMS system in commercial hybrid seed production?", o:["विपुंसन (Emasculation) की आवश्यकता नहीं होती (Eliminates hand emasculation)","बीज दर बढ़ जाती है (Increases seed rate)","जल्दी पकना (Early maturity)","उर्वरक कम लगता है (Requires less fertilizer)"], a:0, x:"CGMS (कोशिकाद्रव्यी आनुवंशिक नर बंध्यता) से हाथ से विपुंसन करने का भारी खर्च बच जाता है।", xe:"It eliminates the labor-intensive process of hand emasculation."},
+    {s:1, h:"किसी लोकप्रिय किस्म में 'एकल विशिष्ट लक्षण' (जैसे रोग रोधिता) स्थानांतरित करने की सर्वोत्तम प्रजन विधि कौन-सी है?", e:"Best breeding method to transfer a 'single specific trait' (e.g. disease resistance) into an adapted variety?", o:["पेडिग्री विधि (Pedigree method)","बल्क विधि (Bulk method)","सामूहिक चयन (Mass selection)","बैकक्रॉस विधि (Backcross method)"], a:3, x:"बैकक्रॉस (Backcross) विधि का उपयोग एक विशेष जीन (लक्षण) को उन्नत किस्म में डालने के लिए किया जाता है।", xe:"Backcross breeding is ideal for transferring single oligogenic traits."},
+    {s:1, h:"(Assertion-Reason) A: उत्परिवर्तन (Mutation) पौधों में हमेशा लाभदायक होता है। R: यह जीन अनुक्रम में अचानक होने वाला परिवर्तन है।", e:"A: Mutation is always beneficial in plants. R: It is a sudden heritable change in gene sequence.", o:["A गलत है, R सही है (A is false, R is true)","A सही है, R गलत है (A is true, R is false)","A और R दोनों सही हैं (Both are true)","दोनों गलत हैं (Both are false)"], a:0, x:"उत्परिवर्तन हमेशा लाभदायक नहीं होता, बल्कि अधिकांशतः हानिकारक (deleterious) होता है।", xe:"Most mutations are deleterious, making statement A false."},
+    {s:1, h:"पादप ऊतक संवर्धन (Tissue Culture) में एक कोशिका से पूर्ण पौधा बनने की क्षमता क्या कहलाती है?", e:"The ability of a single cell to regenerate into a complete plant in tissue culture is termed:", o:["ऑर्गेनोजेनेसिस (Organogenesis)","प्लूरीपोटेन्सी (Pluripotency)","पूर्णशक्तता (Totipotency)","सोमाक्लोनल विभिन्नता (Somaclonal variation)"], a:2, x:"जी. हैबरलैंड द्वारा प्रतिपादित Totipotency ही ऊतक संवर्धन का मूल आधार है।", xe:"Cellular Totipotency is the inherent potential of a plant cell."},
+    {s:1, h:"(Matching) पादप हार्मोन सुमेलित करें:\nA. ऑक्सिन (Auxin) B. एथिलीन (Ethylene)\n1. फल पकाना 2. शीर्ष प्रभाविता", e:"Match Plant Hormones:\nA. Auxin B. Ethylene\n1. Fruit ripening 2. Apical dominance", o:["A-1, B-2 (A-1, B-2)","A-2, B-1 (A-2, B-1)","A-1, B-1 (A-1, B-1)","A-2, B-2 (A-2, B-2)"], a:1, x:"ऑक्सिन शीर्ष प्रभाविता (Apical dominance) बढ़ाता है और एथिलीन फल पकाता है।", xe:"Auxin controls apical dominance; Ethylene is for fruit ripening."},
+    {s:1, h:"क्लोरोप्लास्ट में प्रकाश-संश्लेषण की 'प्रकाशिकी अभिक्रिया' (Light Reaction) कहाँ संपन्न होती है?", e:"Where does the Light Reaction of photosynthesis occur within the chloroplast?", o:["मैट्रिक्स (Matrix)","स्ट्रोमा (Stroma)","साइटोप्लाज्म (Cytoplasm)","ग्रैना / थायलेकोइड (Grana / Thylakoid)"], a:3, x:"Light reaction ग्रैना (Grana) में तथा Dark reaction स्ट्रोमा (Stroma) में होती है।", xe:"Light-dependent reactions take place in the thylakoid membranes (Grana)."},
+    {s:1, h:"बीजों की 'जीवनक्षमता' (Viability) परीक्षण के लिए प्रयुक्त होने वाला सबसे लोकप्रिय रसायन कौन-सा है?", e:"Most popular chemical used for testing seed 'Viability'?", o:["टेट्राज़ोलियम - TZ (Tetrazolium)","आयोडीन (Iodine)","ब्यूरेट (Biuret)","सुडान (Sudan)"], a:0, x:"TZ परीक्षण (2,3,5-Triphenyl Tetrazolium Chloride) जीवित ऊतकों को लाल रंग में बदल देता है।", xe:"TZ test indicates active respiration by turning living tissues red."},
+    {s:1, h:"पत्तियों के किनारों से जल का बूंदों के रूप में स्राव (Guttation) किन संरचनाओं द्वारा होता है?", e:"Exudation of water drops (Guttation) from leaf margins occurs through:", o:["रंध्र (Stomata)","जलरंध्र (Hydathodes)","वातरंध्र (Lenticels)","क्यूटिकल (Cuticle)"], a:1, x:"जलरंध्र (Hydathodes) पत्तियों के किनारे होते हैं जहाँ से उच्च मूल दाब के कारण पानी टपकता है।", xe:"Guttation takes place through specialized pores called Hydathodes."},
+
+    /* --- SOIL & WATER CONSERVATION (36-50) --- */
+    {s:2, h:"मृदा परिच्छेदिका (Soil Profile) में 'प्रक्षालन संस्तर' (Zone of Eluviation) किसे कहा जाता है?", e:"Which horizon is known as the 'Zone of Eluviation' (leaching) in the soil profile?", o:["B संस्तर (B horizon)","C संस्तर (C horizon)","E संस्तर या A2 (E or A2 horizon)","O संस्तर (O horizon)"], a:2, x:"E संस्तर से खनिजों का सबसे ज्यादा निक्षालन (leaching) होता है।", xe:"E horizon is characterized by maximum eluviation/leaching."},
+    {s:2, h:"सामान्य खनिज मृदा का औसत कण घनत्व (Particle Density) लगभग कितना होता है?", e:"What is the average Particle Density of a normal mineral soil?", o:["1.33 g/cm³","2.65 g/cm³","3.20 g/cm³","1.00 g/cm³"], a:1, x:"खनिज मृदाओं का कण घनत्व 2.65 g/cm³ और स्थूल घनत्व (Bulk Density) 1.33 g/cm³ होता है।", xe:"Average PD of mineral soil is approximately 2.65 g/cm³."},
+    {s:2, h:"(Multi-statement) 1. काली मृदाओं (Vertisols) में सिकुड़ने-फैलने का गुण होता है। 2. इनमें मोंटमोरिलोनाइट खनिज की अधिकता होती है।", e:"1. Black soils (Vertisols) have shrink-swell properties. 2. They are rich in Montmorillonite clay mineral.", o:["केवल 1 सही है (Only 1 is correct)","केवल 2 सही है (Only 2 is correct)","दोनों गलत हैं (Both are wrong)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)"], a:3, x:"दोनों कथन पूर्णतः सत्य हैं। मोंटमोरिलोनाइट के कारण ही दरारें पड़ती हैं।", xe:"Montmorillonite provides the characteristic shrink-swell property."},
+    {s:2, h:"पौधों के लिए 'आवश्यक पोषक तत्वों की कसौटी' (Criteria of Essentiality) किसने प्रतिपादित की थी?", e:"Who proposed the 'Criteria of Essentiality' for plant nutrients?", o:["आर्नन एवं स्टाउट (Arnon & Stout)","लीबिग (Liebig)","निकोलस (Nicholas)","डी. जे. हॉवर्ड (D.J. Howard)"], a:0, x:"1939 में Arnon और Stout ने 3 सूत्रीय कसौटी दी थी।", xe:"Proposed by Arnon and Stout in 1939."},
+    {s:2, h:"(Assertion-Reason) A: धान का खैरा रोग जस्ता (Zinc) की कमी से होता है। R: इसकी खोज पंतनगर में डॉ. वाई. एल. नेने ने की थी।", e:"A: Khaira disease of rice is caused by Zinc deficiency. R: It was discovered by Dr. Y.L. Nene at Pantnagar.", o:["A गलत है, R सही है (A is false, R is true)","A और R दोनों सही हैं (Both are true)","A सही है, R गलत है (A is true, R is false)","दोनों गलत हैं (Both are false)"], a:1, x:"दोनों तथ्य ऐतिहासिक रूप से सही हैं।", xe:"Both facts regarding the discovery and cause of Khaira disease are correct."},
+    {s:2, h:"क्षारीय (Sodic) मृदा के रासायनिक गुणधर्मों का सही विकल्प कौन-सा है?", e:"What is the correct chemical property set for Sodic (Alkali) Soil?", o:["EC > 4, ESP < 15, pH < 8.5","EC > 4, ESP > 15, pH > 8.5","EC < 4, ESP > 15, pH > 8.5","EC < 4, ESP < 15, pH < 8.5"], a:2, x:"Sodic soil में EC कम (4 से कम), लेकिन ESP (15 से ज्यादा) और pH (8.5 से ज्यादा) होता है।", xe:"Sodic soils have EC < 4 dS/m, ESP > 15%, and pH > 8.5."},
+    {s:2, h:"1 हेक्टेयर खेत में 100 किग्रा नाइट्रोजन देने के लिए कितने किग्रा यूरिया (46% N) की आवश्यकता होगी?", e:"How many kg of Urea (46% N) is required to supply 100 kg of Nitrogen per hectare?", o:["100 किग्रा (100 kg)","150 किग्रा (150 kg)","460 किग्रा (460 kg)","217.4 किग्रा (217.4 kg)"], a:3, x:"Urea requirement = (100 / 46) × 100 = 217.39 kg।", xe:"Calculation: (Required N / Percentage of N) * 100 = 217.4 kg."},
+    {s:2, h:"जल अपरदन (Water Erosion) के चरणों का सही क्रमिक अनुक्रम क्या है?", e:"What is the correct sequential order of stages in Water Erosion?", o:["परत -> आस्फाल -> रिल -> अवनालिका (Sheet->Splash->Rill->Gully)","आस्फाल -> परत -> रिल -> अवनालिका (Splash->Sheet->Rill->Gully)","रिल -> परत -> अवनालिका (Rill->Sheet->Gully)","अवनालिका -> रिल -> परत (Gully->Rill->Sheet)"], a:1, x:"सही क्रम: Splash (बूंद), Sheet (परत), Rill (नाली), Gully (अवनालिका)।", xe:"Sequence: Splash -> Sheet -> Rill -> Gully erosion."},
+    {s:2, h:"वायु अपरदन (Wind Erosion) में सर्वाधिक (50% - 75%) मृदा क्षरण किस प्रक्रिया द्वारा होता है?", e:"Major portion (50-75%) of soil movement in wind erosion occurs through?", o:["सतही सर्पण (Surface Creep)","निलंबन (Suspension)","उच्छलन (Saltation)","अपवहन (Deflation)"], a:2, x:"उच्छलन (Saltation) में 0.1-0.5 मिमी के कण हवा में उछलकर चलते हैं, जो सबसे ज्यादा क्षरण करते हैं।", xe:"Saltation accounts for 50-75% of total wind erosion."},
+    {s:2, h:"ड्रिप सिंचाई (Drip Irrigation) प्रणाली की जल उपयोग दक्षता (Water Application Efficiency) औसतन कितनी होती है?", e:"Average water application efficiency of Drip Irrigation system?", o:["50% - 60%","70% - 75%","35% - 40%","90% - 95%"], a:3, x:"ड्रिप सिंचाई में पानी सीधे जड़ों को मिलता है, इसलिए इसकी दक्षता (90-95%) सर्वाधिक है।", xe:"Drip irrigation efficiency ranges from 90% to 95%."},
+    {s:2, h:"गेहूँ की फ़सल में सिंचाई की सबसे क्रांतिक अवस्था (Most Critical Stage) कौन-सी है?", e:"Which is the most critical stage for irrigation in wheat crop?", o:["शीर्ष जड़ निकलना (CRI - Crown Root Initiation)","कल्ले निकलना (Tillering)","दुग्ध अवस्था (Milking)","दाने पकना (Dough stage)"], a:0, x:"बुवाई के 21 दिन बाद CRI अवस्था पानी की कमी के प्रति सबसे संवेदनशील होती है।", xe:"CRI stage is the most sensitive to moisture stress."},
+    {s:2, h:"मृदा जैविक कार्बन (Organic Carbon) को जैविक पदार्थ (Organic Matter) में बदलने का गुणांक (Van Bemmelen Factor) क्या है?", e:"Van Bemmelen Factor to convert Organic Carbon into Soil Organic Matter?", o:["1.414","1.724","2.500","0.580"], a:1, x:"मृदा जैविक पदार्थ में 58% कार्बन होता है, इसलिए गुणांक (100/58) = 1.724 है।", xe:"The factor is 1.724, derived from the assumption that SOM contains 58% carbon."},
+    {s:2, h:"क्षारीय मृदाओं (Alkaline Soils) में प्राप्य फास्फोरस के निष्कर्षण हेतु किस विधि का प्रयोग किया जाता है?", e:"Which extraction method is used to determine available Phosphorus in alkaline soil?", o:["ब्रे विधि (Bray's Method)","मॉर्गन विधि (Morgan's Method)","ऑल्सन विधि (Olsen's Method)","जैक्सन विधि (Jackson's Method)"], a:2, x:"क्षारीय मृदा के लिए ऑल्सन विधि (0.5 M NaHCO3) का प्रयोग होता है।", xe:"Olsen method is standard for neutral and alkaline soils."},
+    {s:2, h:"(Matching) 4-वे मैचिंग: सिंचाई विधि और दक्षता मिलाएँ:\nA. ड्रिप B. स्प्रिंकलर C. सतही (Surface)\n1. 90-95% 2. 70-80% 3. 30-50%", e:"Match Irrigation method with Efficiency:\nA. Drip B. Sprinkler C. Surface\n1. 90-95% 2. 70-80% 3. 30-50%", o:["A-3, B-2, C-1 (A-3, B-2, C-1)","A-1, B-2, C-3 (A-1, B-2, C-3)","A-2, B-1, C-3 (A-2, B-1, C-3)","A-1, B-3, C-2 (A-1, B-3, C-2)"], a:1, x:"ड्रिप(1), स्प्रिंकलर(2), सतही(3)।", xe:"Drip=90-95%, Sprinkler=70-80%, Surface=30-50%."},
+    {s:2, h:"सिंचाई जल मापन हेतु $90^\\circ$ V-नॉच (V-Notch Weir) से जल प्रवाह दर (Q) मापने का सूत्र है:", e:"Water discharge formula for a 90-degree V-Notch weir?", o:["Q = 0.0138 H^(5/2)","Q = 1.84 L H^(3/2)","Q = A × V","Q = C_d A √(2gH)"], a:0, x:"V-notch के लिए Q = 0.0138 × H^(2.5) लीटर प्रति सेकंड होता है।", xe:"The formula for 90-degree V-notch discharge is Q = 0.0138 H^(5/2)."},
+
+    /* --- AG EXTENSION (51-55) --- */
+    {s:3, h:"प्रसार शिक्षा (Extension Education) के चरणों का सही क्रमिक अनुक्रम (AIDCAS) क्या है?", e:"What is the correct logical sequence of steps in Extension Teaching (AIDCAS)?", o:["Attention -> Desire -> Interest -> Action -> Conviction -> Satisfaction","Attention -> Interest -> Desire -> Conviction -> Action -> Satisfaction","Action -> Interest -> Desire -> Conviction -> Attention -> Satisfaction","Desire -> Action -> Interest -> Conviction -> Satisfaction"], a:1, x:"AIDCAS का अर्थ है: Attention, Interest, Desire, Conviction, Action, Satisfaction।", xe:"AIDCAS stands for Attention, Interest, Desire, Conviction, Action, Satisfaction."},
+    {s:3, h:"(Assertion-Reason) A: 'परिणाम प्रदर्शन' (Result Demonstration) 'देखकर विश्वास करने' के सिद्धांत पर आधारित है। R: यह नई तकनीक के मूल्य और परिणाम को साबित करता है।", e:"A: 'Result Demonstration' is based on the principle of 'Seeing is believing'. R: It proves the value and results of a new technology.", o:["A गलत, R सही (A false, R true)","A सही, R गलत (A true, R false)","A और R दोनों सही हैं, R सही व्याख्या है (Both true, R is correct exp)","A और R दोनों सही हैं, R गलत व्याख्या है (Both true, R not exp)"], a:2, x:"किसान जब अपनी आँखों से फसल का अच्छा परिणाम देखते हैं, तब विश्वास करते हैं।", xe:"Seeing the superior result of a new variety directly convinces the farmer."},
+    {s:3, h:"डेविड बर्लो (David Berlo) के संचार मॉडल में कौन-से चार प्रमुख तत्व शामिल हैं?", e:"Which four major components comprise David Berlo's Communication Model?", o:["SMCU (Sender, Media, Code, User)","SMRE (Source, Message, Radio, Effect)","SMRF (Source, Message, Response, Feedback)","SMCR (Source, Message, Channel, Receiver)"], a:3, x:"Berlo के मॉडल के 4 मूल तत्व हैं: S(Source), M(Message), C(Channel), R(Receiver)।", xe:"Berlo's model is famously known as the SMCR model."},
+    {s:3, h:"(Multi-statement) 1. E.M. Rogers के अनुसार 'नवाचारी' (Innovators) 2.5% होते हैं। 2. 'पिछड़े' (Laggards) 16% होते हैं।", e:"1. As per Rogers, Innovators are 2.5%. 2. Laggards are 16%.", o:["केवल 1 सही है (Only 1 is correct)","दोनों गलत हैं (Both are wrong)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)","केवल 2 सही है (Only 2 is correct)"], a:2, x:"रोजर्स का नवाचार वक्र (Adoption Curve) यही प्रतिशत निर्धारित करता है।", xe:"Both percentages perfectly match Rogers' Diffusion of Innovations theory."},
+    {s:3, h:"गुड़गाँव परियोजना (Gurgaon Project - 1920) की शुरुआत किसके द्वारा की गई थी?", e:"The Gurgaon Project (1920) for rural upliftment was initiated by:", o:["एफ. एल. ब्रायन (F.L. Brayne)","अल्बर्ट मेयर (Albert Mayer)","रवींद्रनाथ टैगोर (R.N. Tagore)","महात्मा गांधी (Mahatma Gandhi)"], a:0, x:"एफ. एल. ब्रायन (F.L. Brayne) ने 1920 में पंजाब के गुड़गाँव जिले में इसे शुरू किया था।", xe:"Initiated by F.L. Brayne for rural development in Gurgaon."},
+
+    /* --- AG ECONOMICS (56-60) --- */
+    {s:4, h:"उत्पादन फलन (Production Function) की किस अवस्था को 'आर्थिक रूप से तर्कसंगत चरण' (Rational Stage) माना जाता है?", e:"Which stage of the classical production function is considered the 'Economically Rational Stage'?", o:["Stage I","Stage II","Stage III","Stage IV"], a:1, x:"Stage II (जहाँ MP=AP से लेकर MP=0 तक) में किसान उत्पादन करना पसंद करता है।", xe:"Stage II is the rational zone of production for profit maximization."},
+    {s:4, h:"अवसर लागत (Opportunity Cost) का अर्थ क्या है?", e:"What is meant by Opportunity Cost in farm economics?", o:["कुल निश्चित लागत (Total Fixed Cost)","सर्वश्रेष्ठ त्यागे गए विकल्प से आय (Cost of the next best alternative foregone)","अतिरिक्त उत्पाद की लागत (Cost of extra product)","बाजार में वस्तु की कीमत (Market price)"], a:1, x:"संसाधन को दूसरे सबसे अच्छे उपयोग में लगाने से जो लाभ मिल सकता था, वही अवसर लागत है।", xe:"It is the return foregone from the next best alternative use of a resource."},
+    {s:4, h:"(Assertion-Reason) A: न्यूनतम समर्थन मूल्य (MSP) की सिफारिश CACP करता है। R: MSP किसानों को बंपर पैदावार के दौरान कीमतों में भारी गिरावट से बचाता है।", e:"A: MSP is recommended by CACP. R: MSP protects farmers from sharp price falls during bumper harvests.", o:["A सही, R गलत है (A is true, R is false)","A और R दोनों सही हैं (Both are true)","A गलत, R सही है (A is false, R is true)","दोनों गलत हैं (Both are false)"], a:1, x:"दोनों तथ्य कृषि नीतियों के संदर्भ में पूर्णतः सत्य हैं।", xe:"Both facts regarding the agency and purpose of MSP are correct."},
+    {s:4, h:"प्रधानमंत्री फसल बीमा योजना (PMFBY) के अंतर्गत रबी और व्यावसायिक फसलों हेतु देय प्रीमियम क्रमशः है:", e:"Under PMFBY, premium rates payable for Rabi and Commercial crops respectively:", o:["2.0% और 1.5%","1.5% और 5.0%","5.0% और 2.0%","1.5% और 2.0%"], a:1, x:"रबी के लिए 1.5% और वार्षिक वाणिज्यिक/बागवानी फसलों के लिए 5% प्रीमियम है।", xe:"Rabi crops = 1.5%, Commercial/Horticultural crops = 5.0%."},
+    {s:4, h:"(Multi-statement) 1. e-NAM (राष्ट्रीय कृषि बाज़ार) 2016 में लॉन्च हुआ। 2. यह एक अखिल भारतीय इलेक्ट्रॉनिक ट्रेडिंग पोर्टल है।", e:"1. e-NAM was launched in 2016. 2. It is a pan-India electronic trading portal.", o:["केवल 1 सही है (Only 1 is correct)","केवल 2 सही है (Only 2 is correct)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)","दोनों गलत हैं (Both are wrong)"], a:2, x:"14 अप्रैल 2016 को इसे कृषि मंडियों को जोड़ने के लिए लॉन्च किया गया था।", xe:"Both statements correctly describe the e-NAM initiative."},
+
+    /* --- DAIRY & ANIMAL HUSBANDRY (61-65) --- */
+    {s:5, h:"भैंस की किस नस्ल के दूध में वसा (Fat) की मात्रा सर्वाधिक (लगभग 13%) पाई जाती है?", e:"Which buffalo breed is known for the highest milk fat content (~13%)?", o:["मुर्रा (Murrah)","सूरती (Surti)","भदावरी (Bhadawari)","जाफराबादी (Jafarabadi)"], a:2, x:"भदावरी का रंग तांबे जैसा होता है और इसके दूध में सबसे अधिक वसा होती है।", xe:"Bhadawari yields milk with the highest fat content."},
+    {s:5, h:"(Matching) 4-वे मैचिंग: पशु और उनके रोगकारक मिलाएँ:\nA. एंथ्रेक्स B. खुरपका-मुंहपका (FMD)\n1. वायरस (Virus) 2. जीवाणु (Bacteria)", e:"Match Disease with Causal Organism:\nA. Anthrax B. FMD\n1. Virus 2. Bacteria", o:["A-1, B-2 (A-1, B-2)","A-2, B-1 (A-2, B-1)","A-1, B-1 (A-1, B-1)","A-2, B-2 (A-2, B-2)"], a:1, x:"एंथ्रेक्स बैसिलस (जीवाणु) से और FMD आफ्थो वायरस से होता है।", xe:"Anthrax is bacterial; FMD is viral."},
+    {s:5, h:"गाय के दूध का हल्का पीला रंग किसकी उपस्थिति के कारण होता है?", e:"The light yellow color of cow milk is attributed to the presence of:", o:["केसीन (Casein)","लैक्टोज (Lactose)","एल्ब्यूमिन (Albumin)","कैरोटीन (Carotene)"], a:3, x:"पीला रंग कैरोटीन और सफेद रंग केसीन के कारण होता है।", xe:"Yellow color is due to the pigment Carotene."},
+    {s:5, h:"दुग्ध पाश्चुरीकरण की उच्च ताप अल्प समय (HTST) विधि का मानक क्या है?", e:"Temperature-Time standard for HTST milk pasteurization?", o:["72°C पर 15 सेकंड (72°C for 15 sec)","63°C पर 30 मिनट (63°C for 30 min)","135°C पर 2 सेकंड (135°C for 2 sec)","100°C पर 5 मिनट (100°C for 5 min)"], a:0, x:"HTST के लिए 72°C तापमान 15 सेकंड तक बनाए रखा जाता है।", xe:"HTST requires 72°C for 15 seconds."},
+    {s:5, h:"दुधारू गाय को उसके जीवन निर्वाह के अतिरिक्त 'प्रति 3 लीटर दूध उत्पादन' पर कितना दाना (Concentrate) दिया जाता है?", e:"How much concentrate is fed to a cow for every 3 liters of milk produced?", o:["2 किग्रा (2 kg)","1 किग्रा (1 kg)","3 किग्रा (3 kg)","0.5 किग्रा (0.5 kg)"], a:1, x:"गाय को 3 लीटर पर 1 kg तथा भैंस को 2.5 लीटर पर 1 kg अतिरिक्त दाना देते हैं।", xe:"1 kg concentrate is provided for every 3 liters of milk yield."}
+];
+
+// यहाँ से पार्ट-2 का कोड जोड़ें (Paste Part-2 code here)
+const dbPart2 = [
+    /* --- COMPUTER & IT (66-80) --- */
+    {s:6, h:"कंप्यूटर मेमोरी पदानुक्रम में सबसे तेज़ गति वाली मेमोरी कौन-सी है?", e:"Which is the fastest memory in the computer memory hierarchy?", o:["कैश मेमोरी (Cache Memory)","रैंडम एक्सेस मेमोरी (RAM)","रजिस्टर (Registers)","हार्ड डिस्क (Hard Disk)"], a:2, x:"CPU रजिस्टर्स सबसे तेज़ होते हैं, उसके बाद L1/L2 कैश और फिर RAM का स्थान आता है।", xe:"Registers are internal to the CPU and are the fastest accessible memory."},
+    {s:6, h:"द्विआधारी (Binary) संख्या (1010)2 का दशमलव (Decimal) मान क्या होगा?", e:"What is the Decimal equivalent of the Binary number (1010)2?", o:["8 (Eight)","10 (Ten)","12 (Twelve)","14 (Fourteen)"], a:1, x:"(1010) बाइनरी = 1x8 + 0x4 + 1x2 + 0x1 = 8 + 0 + 2 + 0 = 10।", xe:"Binary 1010 equals (8x1)+(4x0)+(2x1)+(1x0) = 10 in Decimal."},
+    {s:6, h:"(Assertion-Reason) A: कंपाइलर पूरे प्रोग्राम को एक साथ मशीन कोड में बदलता है। R: इंटरप्रेटर कोड को लाइन-दर-लाइन पढ़ता और निष्पादित करता है।", e:"A: Compiler translates the whole program into machine code at once. R: Interpreter reads and executes code line-by-line.", o:["A गलत है, R सही है (A is false, R is true)","A सही है, R गलत है (A is true, R is false)","A और R दोनों सही हैं, लेकिन R, A की सही व्याख्या नहीं है (Both true, R is NOT correct exp)","A और R दोनों सही हैं, और R, A की सही व्याख्या है (Both true, R IS correct exp)"], a:2, x:"दोनों कथन अपनी जगह बिल्कुल सही हैं, लेकिन इंटरप्रेटर का कार्य कंपाइलर के कार्य का कारण (Reason) नहीं है।", xe:"Both statements correctly define Compiler and Interpreter, but R is not the reason for A."},
+    {s:6, h:"(Matching) कीबोर्ड शॉर्टकट को उनके कार्य से मिलाएँ:\nA. Ctrl + C\nB. Ctrl + X\nC. Ctrl + V\nD. Ctrl + Z\n\n1. पेस्ट (Paste)\n2. कट (Cut)\n3. कॉपी (Copy)\n4. अनडू (Undo)", e:"Match Keyboard Shortcuts:\nA. Ctrl+C B. Ctrl+X C. Ctrl+V D. Ctrl+Z\n1. Paste 2. Cut 3. Copy 4. Undo", o:["A-1, B-2, C-3, D-4 (A-1, B-2, C-3, D-4)","A-3, B-1, C-4, D-2 (A-3, B-1, C-4, D-2)","A-4, B-3, C-2, D-1 (A-4, B-3, C-2, D-1)","A-3, B-2, C-1, D-4 (A-3, B-2, C-1, D-4)"], a:3, x:"Ctrl+C (Copy/3), Ctrl+X (Cut/2), Ctrl+V (Paste/1), Ctrl+Z (Undo/4)।", xe:"Standard Shortcuts: C=Copy, X=Cut, V=Paste, Z=Undo."},
+    {s:6, h:"(Multi-statement) 1. फिशिंग (Phishing) धोखे से गोपनीय जानकारी चुराने की तकनीक है। 2. रैनसमवेयर (Ransomware) फाइलों को एन्क्रिप्ट कर फिरौती मांगता है।", e:"1. Phishing is a technique to steal confidential info deceptively. 2. Ransomware encrypts files and demands a ransom.", o:["केवल 1 सही है (Only 1 is correct)","केवल 2 सही है (Only 2 is correct)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)","दोनों गलत हैं (Both are wrong)"], a:2, x:"ये दोनों साइबर सुरक्षा (Cyber security) के प्रमुख खतरे हैं और दोनों की परिभाषा सही है।", xe:"Both are well-known cybersecurity threats defined correctly."},
+    {s:6, h:"रिलेशनल डेटाबेस (RDBMS) में किसी तालिका (Table) के प्रत्येक रिकॉर्ड की विशिष्ट पहचान करने वाली कुंजी को क्या कहते हैं?", e:"In an RDBMS, the key that uniquely identifies each record in a table is called:", o:["प्राइमरी कुंजी (Primary Key)","विदेशी कुंजी (Foreign Key)","कैंडिडेट कुंजी (Candidate Key)","अल्टरनेट कुंजी (Alternate Key)"], a:0, x:"Primary Key (प्राथमिक कुंजी) डेटाबेस में प्रत्येक पंक्ति की अद्वितीय पहचान सुनिश्चित करती है।", xe:"A Primary Key must be unique and cannot contain NULL values."},
+    {s:6, h:"क्लाउड कंप्यूटिंग के संदर्भ में 'SaaS' का पूर्ण रूप क्या है?", e:"What is the full form of 'SaaS' in Cloud Computing?", o:["सिस्टम एज़ ए सर्विस (System as a Service)","सॉफ्टवेयर एज़ ए सर्विस (Software as a Service)","स्टोरेज एज़ ए सर्विस (Storage as a Service)","सिक्योरिटी एज़ ए सर्विस (Security as a Service)"], a:1, x:"SaaS का अर्थ Software as a Service है (जैसे: Google Workspace)।", xe:"SaaS delivers software applications over the internet on a subscription basis."},
+    {s:6, h:"MS-Excel में किसी भी सूत्र (Formula) को शुरू करने के लिए अनिवार्य प्रतीक कौन-सा है?", e:"Which symbol is mandatory to start a formula in MS-Excel?", o:["हैश (#) (Hash)","स्टार (*) (Star)","बराबर (=) (Equals)","ऐट द रेट (@) (At the rate)"], a:2, x:"एक्सेल में कोई भी सूत्र हमेशा '=' (बराबर) चिह्न से शुरू होता है।", xe:"Every formula or function in Excel must begin with an equal sign (=)."},
+    {s:6, h:"लाइनेक्स (Linux) ऑपरेटिंग सिस्टम में 'वर्तमान कार्यशील निर्देशिका' (Current Working Directory) देखने की कमान्ड क्या है?", e:"What is the command to print the Current Working Directory in Linux?", o:["dir","ls","cd","pwd"], a:3, x:"pwd (Print Working Directory) कमान्ड वर्तमान फोल्डर का पथ दिखाती है।", xe:"pwd outputs the absolute path of the current directory."},
+    {s:6, h:"OSI (Open Systems Interconnection) नेटवर्क मॉडल में कुल कितनी परतें (Layers) होती हैं?", e:"How many total layers are present in the OSI Reference Model?", o:["7 परतें (7 Layers)","5 परतें (5 Layers)","4 परतें (4 Layers)","6 परतें (6 Layers)"], a:0, x:"OSI मॉडल में 7 परतें होती हैं (Physical से लेकर Application layer तक)।", xe:"The OSI model consists of exactly 7 layers."},
+    {s:6, h:"HTML5 में वेबपेज पर सबसे बड़े आकार का शीर्षक (Heading) बनाने के लिए किस टैग का प्रयोग किया जाता है?", e:"Which HTML5 tag is used to create the largest size heading?", o:["h6 टैग (h6 tag)","h1 टैग (h1 tag)","header टैग (header tag)","title टैग (title tag)"], a:1, x:"h1 सबसे बड़ा हेडिंग टैग होता है और h6 सबसे छोटा।", xe:"h1 defines the most important and largest heading."},
+    {s:6, h:"इंटरनेट पर डोमेन नेम (जैसे www.google.com) को आईपी एड्रेस (IP Address) में कौन परिवर्तित करता है?", e:"Which system translates domain names into IP addresses on the internet?", o:["FTP (File Transfer Protocol)","HTTP (Hypertext Transfer Protocol)","DNS (Domain Name System)","DHCP"], a:2, x:"DNS इंटरनेट की फोनबुक की तरह काम करता है।", xe:"DNS resolves human-readable hostnames to machine-readable IP addresses."},
+    {s:6, h:"सीपीयू (CPU) और मुख्य मेमोरी (RAM) के बीच गति सामंजस्य के लिए किसका उपयोग किया जाता है?", e:"What is used between the CPU and Main Memory for speed matching?", o:["फ्लैश मेमोरी (Flash Memory)","वर्चुअल मेमोरी (Virtual Memory)","मैग्नेटिक टेप (Magnetic Tape)","कैश / बफ़र (Cache / Buffer)"], a:3, x:"Cache memory प्रोसेसर और धीमी RAM के बीच डेटा को अस्थायी रूप से स्टोर करता है।", xe:"Cache acts as a high-speed buffer to synchronize CPU and RAM speeds."},
+    {s:6, h:"(Multi-statement) 1. 'उमंग' (UMANG) भारत सरकार का एक एकीकृत ऐप है। 2. यह डिजिटल इंडिया पहल का हिस्सा है।", e:"1. UMANG is an integrated app by Govt of India. 2. It is part of the Digital India initiative.", o:["1 और 2 दोनों सही हैं (Both 1 & 2 are correct)","केवल 1 सही है (Only 1 is correct)","केवल 2 सही है (Only 2 is correct)","दोनों गलत हैं (Both are wrong)"], a:0, x:"UMANG ऐप पर सभी सरकारी सेवाएँ (जैसे PF, गैस, किसान सुविधा) उपलब्ध हैं।", xe:"UMANG provides a single platform for all Indian Citizens to access e-Gov services."},
+    {s:6, h:"कृषि क्षेत्र में भौगोलिक सूचना प्रणाली (GIS) और जीपीएस (GPS) तकनीक का मुख्य उपयोग क्या है?", e:"Main application of GIS and GPS technologies in Agriculture?", o:["बीज का अंकुरण बढ़ाना (Increasing germination)","यथार्थता कृषि (Precision Farming)","कीटों को मारना (Killing insects)","मंडी के भाव तय करना (Fixing prices)"], a:1, x:"GIS और GPS का उपयोग प्रिसिजन फार्मिंग (Precision Agriculture) में होता है।", xe:"Used for spatial variability mapping and Precision Agriculture."},
+
+    /* --- UP GENERAL KNOWLEDGE (81-100) --- */
+    {s:7, h:"उत्तर प्रदेश का राजकीय पशु (State Animal) कौन-सा है?", e:"Which is the State Animal of Uttar Pradesh?", o:["तेंदुआ (Leopard)","हाथी (Elephant)","बारासिंगा (Swamp Deer)","बाघ (Tiger)"], a:2, x:"उत्तर प्रदेश का राजकीय पशु बारासिंगा है। राजकीय पक्षी सारस है।", xe:"Swamp Deer (Barasingha) is the official state animal of UP."},
+    {s:7, h:"1857 के स्वतंत्रता संग्राम में 'लखनऊ' से विद्रोह का नेतृत्व किसने किया था?", e:"Who led the 1857 revolt from 'Lucknow'?", o:["रानी लक्ष्मी बाई (Rani Lakshmi Bai)","नाना साहब (Nana Sahib)","तात्या टोपे (Tatya Tope)","बेगम हज़रत महल (Begum Hazrat Mahal)"], a:3, x:"लखनऊ (अवध) में 1857 के विद्रोह का नेतृत्व बेगम हज़रत महल ने किया था।", xe:"Begum Hazrat Mahal led the uprising against the British in Lucknow."},
+    {s:7, h:"उत्तर प्रदेश को कुल कितने कृषि जलवायु क्षेत्रों (Agro-Climatic Zones) में बाँटा गया है?", e:"Uttar Pradesh is divided into how many Agro-Climatic Zones?", o:["9 क्षेत्र (9 Zones)","15 क्षेत्र (15 Zones)","5 क्षेत्र (5 Zones)","12 क्षेत्र (12 Zones)"], a:0, x:"उत्तर प्रदेश को 9 कृषि जलवायु क्षेत्रों में बाँटा गया है।", xe:"UP has 9 distinct agro-climatic zones based on soil and weather."},
+    {s:7, h:"उत्तर प्रदेश के किस जिले में सर्वाधिक वर्षा और किस जिले में सबसे कम वर्षा होती है?", e:"Which UP districts record the highest and lowest rainfall respectively?", o:["वाराणसी - बांदा (Varanasi - Banda)","गोरखपुर - मथुरा (Gorakhpur - Mathura)","देवरिया - झाँसी (Deoria - Jhansi)","आगरा - महोबा (Agra - Mahoba)"], a:1, x:"गोरखपुर में सबसे अधिक और मथुरा में सबसे कम वर्षा होती है।", xe:"Gorakhpur receives the maximum rainfall, Mathura receives the minimum."},
+    {s:7, h:"(Matching) ODOP (एक जिला एक उत्पाद) सुमेलित करें:\nA. कन्नौज B. मुरादाबाद C. फिरोजाबाद D. अलीगढ़\n1. ताले 2. इत्र 3. कांच 4. पीतल", e:"Match ODOP items:\nA. Kannauj B. Moradabad C. Firozabad D. Aligarh\n1. Locks 2. Perfume 3. Glass 4. Brass", o:["A-1, B-2, C-3, D-4 (A-1, B-2, C-3, D-4)","A-4, B-3, C-2, D-1 (A-4, B-3, C-2, D-1)","A-2, B-4, C-3, D-1 (A-2, B-4, C-3, D-1)","A-3, B-1, C-4, D-2 (A-3, B-1, C-4, D-2)"], a:2, x:"कन्नौज-इत्र(2), मुरादाबाद-पीतल(4), फिरोजाबाद-कांच(3), अलीगढ़-ताले(1)।", xe:"Kannauj=Perfume, Moradabad=Brass, Firozabad=Glass, Aligarh=Locks."},
+    {s:7, h:"(Assertion-Reason) A: दुधवा राष्ट्रीय उद्यान उत्तर प्रदेश का एकमात्र राष्ट्रीय उद्यान है। R: इसकी स्थापना वर्ष 1977 में लखीमपुर खीरी जिले में हुई थी।", e:"A: Dudhwa is the only National Park in UP. R: It was established in 1977 in Lakhimpur Kheri district.", o:["A गलत है (A is false)","A सही, R गलत है (A is true, R is false)","A और R दोनों सही हैं, और R, A की सही व्याख्या है (Both true, R is correct exp)","A और R दोनों सही हैं, लेकिन R सही व्याख्या नहीं है (Both true, R is NOT correct exp)"], a:3, x:"दोनों तथ्य बिल्कुल सही हैं, लेकिन स्थापना का वर्ष इसका 'एकमात्र' होने का कारण नहीं है।", xe:"Both facts are historically accurate, but R does not explain why it's the only one."},
+    {s:7, h:"उत्तर प्रदेश राज्य की सबसे लंबी नहर प्रणाली कौन-सी है?", e:"Which is the longest canal system in Uttar Pradesh?", o:["शारदा नहर (Sharda Canal)","ऊपरी गंगा नहर (Upper Ganga Canal)","आगरा नहर (Agra Canal)","बेतवा नहर (Betwa Canal)"], a:0, x:"शारदा नहर यूपी की सबसे लंबी नहर है।", xe:"Sharda Canal is the most extensive canal network in the state."},
+    {s:7, h:"वर्ष 2011 की जनगणना के अनुसार, उत्तर प्रदेश का जनसंख्या घनत्व (Population Density) क्या है?", e:"According to 2011 Census, what is the Population Density of UP?", o:["912 व्यक्ति/वर्ग किमी (912/sq km)","829 व्यक्ति/वर्ग किमी (829/sq km)","677 व्यक्ति/वर्ग किमी (677/sq km)","382 व्यक्ति/वर्ग किमी (382/sq km)"], a:1, x:"UP का जनघनत्व 829 है।", xe:"The density is 829 persons per square kilometer."},
+    {s:7, h:"उत्तर प्रदेश का प्रसिद्ध लोक नृत्य 'चरकुला' (Charkula) किस क्षेत्र से संबंधित है?", e:"The famous folk dance 'Charkula' belongs to which region of UP?", o:["बुंदेलखंड क्षेत्र (Bundelkhand)","पूर्वांचल क्षेत्र (Purvanchal)","ब्रजभूमि क्षेत्र (Braj Region)","अवध क्षेत्र (Awadh)"], a:2, x:"चरकुला ब्रज क्षेत्र (मथुरा-वृंदावन) का प्रमुख नृत्य है।", xe:"Charkula is a traditional dance of the Braj region."},
+    {s:7, h:"उत्तर प्रदेश विधान परिषद (Legislative Council) में कुल कितने सदस्य हैं?", e:"What is the total number of members in the UP Legislative Council?", o:["403 सदस्य (403 members)","80 सदस्य (80 members)","31 सदस्य (31 members)","100 सदस्य (100 members)"], a:3, x:"विधान परिषद में 100, विधानसभा में 403 सीटें हैं।", xe:"UP has the largest upper house in India with 100 members."},
+    {s:7, h:"उत्तर प्रदेश का कौन-सा जिला 4 राज्यों (मध्य प्रदेश, छत्तीसगढ़, झारखंड, बिहार) की सीमाओं को स्पर्श करता है?", e:"Which UP district touches the borders of 4 states?", o:["सोनभद्र (Sonbhadra)","ललितपुर (Lalitpur)","सहारनपुर (Saharanpur)","बलिया (Ballia)"], a:0, x:"सोनभद्र भारत का एकमात्र ऐसा जिला है जो 4 राज्यों से लगता है।", xe:"Sonbhadra uniquely shares its borders with four Indian states."},
+    {s:7, h:"उत्तर प्रदेश की कौन-सी जनजाति 'दिवाली' को शोक के पर्व के रूप में मनाती है?", e:"Which tribe in UP observes 'Diwali' as a festival of sorrow?", o:["भोटिया (Bhotia)","थारू (Tharu)","जौनसारी (Jaunsari)","खरवार (Kharwar)"], a:1, x:"तराई क्षेत्र में निवास करने वाली थारू जनजाति दिवाली पर पूर्वजों का शोक मनाती है।", xe:"The Tharu tribe traditionally mourns their ancestors during Diwali."},
+    {s:7, h:"'भारतीय सब्जी अनुसंधान संस्थान' (ICAR-IIVR) कहाँ स्थित है?", e:"Where is the ICAR-Indian Institute of Vegetable Research (IIVR) located?", o:["लखनऊ (Lucknow)","कानपुर (Kanpur)","वाराणसी (Varanasi)","झांसी (Jhansi)"], a:2, x:"IIVR वाराणसी में स्थित है।", xe:"IIVR is a premier vegetable research institute located in Varanasi."},
+    {s:7, h:"(Multi-statement) 1. 'केंद्रीय पक्षी अनुसंधान संस्थान' (CARI) इज्जतनगर, बरेली में है। 2. 'भारतीय पशु चिकित्सा अनुसंधान संस्थान' (IVRI) भी इज्जतनगर, बरेली में है।", e:"1. CARI is located in Izatnagar, Bareilly. 2. IVRI is also located in Izatnagar, Bareilly.", o:["केवल 1 सही है (Only 1 is correct)","केवल 2 सही है (Only 2 is correct)","कोई नहीं (None)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)"], a:3, x:"बरेली के इज्जतनगर में दोनों प्रमुख संस्थान हैं।", xe:"Both premier ICAR institutes are located in the same campus in Bareilly."},
+    {s:7, h:"उत्तर प्रदेश में 'पूर्वांचल एक्सप्रेस-वे' किन दो स्थानों को जोड़ता है?", e:"Purvanchal Expressway connects which two endpoints?", o:["लखनऊ से गाजीपुर (Lucknow to Ghazipur)","ग्रेटर नोएडा से आगरा (Greater Noida to Agra)","मेरठ से प्रयागराज (Meerut to Prayagraj)","आगरा से लखनऊ (Agra to Lucknow)"], a:0, x:"यह लखनऊ के चांदसराय को गाजीपुर के हैदरिया से जोड़ता है।", xe:"It connects Chand Saray in Lucknow to Haidaria in Ghazipur."},
+    {s:7, h:"भारत और उत्तर प्रदेश की प्रथम आधुनिक चीनी मिल (1903) कहाँ स्थापित की गई थी?", e:"Where was the first modern Sugar Mill (1903) established in UP?", o:["खतौली, मुजफ्फरनगर (Khatauli)","प्रतापपुर, देवरिया (Pratappur, Deoria)","मवाना, मेरठ (Mawana)","लखीमपुर खीरी (Lakhimpur Kheri)"], a:1, x:"पहली चीनी मिल 1903 में प्रतापपुर, देवरिया में लगाई गई थी।", xe:"The first sugar mill was set up at Pratappur in Deoria district."},
+    {s:7, h:"'मुख्यमंत्री कन्या सुमंगला योजना' के तहत प्रति पात्र बालिका को कुल कितनी धनराशि (संशोधित) प्रदान की जाती है?", e:"Total financial assistance (revised) provided under Kanya Sumangala Yojana?", o:["15,000 रुपये (15,000)","50,000 रुपये (50,000)","25,000 रुपये (25,000)","1,00,000 रुपये (1,00,000)"], a:2, x:"यह राशि 15,000 रुपये से बढ़ाकर 25,000 रुपये कर दी गई है।", xe:"The grant amount has been increased to 25,000 Rupees."},
+    {s:7, h:"उत्तर प्रदेश का कौन-सा शहर 'ब्रास सिटी' (पीतल नगरी) के नाम से विश्व प्रसिद्ध है?", e:"Which UP city is globally known as 'Brass City' (Peetal Nagari)?", o:["अलीगढ़ (Aligarh)","वाराणसी (Varanasi)","खुर्जा (Khurja)","मुरादाबाद (Moradabad)"], a:3, x:"मुरादाबाद अपने पीतल के हस्तशिल्प के लिए 'पीतल नगरी' कहलाता है।", xe:"Moradabad is renowned for its extensive brassware industry."},
+    {s:7, h:"उत्तर प्रदेश की प्रथम महिला मुख्यमंत्री कौन थीं?", e:"Who was the first female Chief Minister of UP?", o:["सुचेता कृपलानी (Sucheta Kripalani)","सरोजिनी नायडू (Sarojini Naidu)","मायावती (Mayawati)","विजयलक्ष्मी पंडित (Vijayalakshmi Pandit)"], a:0, x:"सुचेता कृपलानी 1963 में यूपी की मुख्यमंत्री बनी थीं।", xe:"Sucheta Kripalani served as the head of the UP government from 1963."},
+    {s:7, h:"(Multi-statement) 1. नवाबगंज पक्षी विहार उन्नाव जिले में है। 2. ओखला पक्षी विहार गौतम बुद्ध नगर में है।", e:"1. Nawabganj Bird Sanctuary is in Unnao. 2. Okhla Bird Sanctuary is in GB Nagar.", o:["केवल 1 सही है (Only 1 is correct)","1 और 2 दोनों सही हैं (Both 1 & 2 are correct)","केवल 2 सही है (Only 2 is correct)","दोनों गलत हैं (Both are wrong)"], a:1, x:"दोनों पक्षी विहारों की स्थिति बिल्कुल सही है।", xe:"Both wildlife sanctuaries are correctly mapped to their districts."}
+];
+
+// दोनों पार्ट्स को मिलाना (Merge Part 1 and Part 2)
+const db = dbPart1.concat(dbPart2);
+
+// जावास्क्रिप्ट लॉजिक (No Dollar signs used)
+var curr = 0;
+var uAns = new Array(100).fill(null);
+var timeSecs = 120 * 60; // 120 minutes for 100 questions
+var tInt;
+
+window.onload = function() {
+    render();
+    renderPalette();
+    tInt = setInterval(function() {
+        if(timeSecs <= 0){ clearInterval(tInt); submitTest(); return; }
+        timeSecs--;
+        var m = String(Math.floor(timeSecs/60)).padStart(2,'0');
+        var s = String(timeSecs%60).padStart(2,'0');
+        document.getElementById('timer-display').innerText = m + ":" + s;
+    }, 1000);
+};
+
+function render() {
+    var q = db[curr];
+    document.getElementById('sec-badge').innerText = SECS[q.s].n;
+    document.getElementById('q-num').innerText = "Question " + (curr + 1) + " of 100";
+    document.getElementById('q-hi').innerHTML = "Q" + (curr + 1) + ". " + q.h.replace(/\n/g, '<br>');
+    document.getElementById('q-en').innerHTML = q.e.replace(/\n/g, '<br>');
+    
+    var fullOpts = q.o.slice();
+    fullOpts.push("उपर्युक्त में से कोई नहीं (None of the above)");
+    
+    var html = "";
+    var labels = ['A','B','C','D','E'];
+    for(var i=0; i<fullOpts.length; i++) {
+        var isSel = (uAns[curr] === i);
+        var bClass = isSel ? 'opt-selected border-red-600 bg-red-50' : 'bg-white border-slate-200';
+        var lblClass = isSel ? 'bg-red-600 text-white border-red-700' : 'bg-slate-100 text-slate-700 border-slate-300';
+        
+        html += "<button onclick='sel(" + i + ")' class='w-full text-left p-3.5 border-2 rounded-lg flex items-center space-x-3 transition font-medium opt-btn " + bClass + "'>" +
+            "<span class='shrink-0 w-8 h-8 flex items-center justify-center border rounded-full font-bold " + lblClass + "'>" + labels[i] + "</span>" +
+            "<span>" + fullOpts[i] + "</span>" +
+            "</button>";
+    }
+    
+    document.getElementById('opts-container').innerHTML = html;
+    document.getElementById('prev-btn').disabled = (curr === 0);
+    document.getElementById('prev-btn').style.opacity = (curr === 0) ? '0.5' : '1';
+    
+    if(curr === db.length - 1) {
+        document.getElementById('next-btn').innerHTML = "Finish";
+        document.getElementById('next-btn').className = "bg-green-600 hover:bg-green-700 text-white px-7 py-2 rounded font-bold transition shadow";
+    } else {
+        document.getElementById('next-btn').innerHTML = "Next";
+        document.getElementById('next-btn').className = "bg-red-600 hover:bg-red-700 text-white px-7 py-2 rounded font-bold transition shadow";
+    }
+    
+    var att = 0;
+    for(var j=0; j<uAns.length; j++) if(uAns[j] !== null) att++;
+    document.getElementById('attempted-count').innerText = att + " / 100";
+}
+
+function sel(i) { uAns[curr] = i; render(); renderPalette(); }
+function clearResponse() { uAns[curr] = null; render(); renderPalette(); }
+
+function navigate(dir) {
+    var next = curr + dir;
+    if(next >= 0 && next < db.length) { curr = next; render(); renderPalette(); }
+}
+
+function renderPalette() {
+    var grid = document.getElementById('palette-grid');
+    var fVal = document.getElementById('sec-filter').value;
+    var html = "";
+    
+    for(var i=0; i<db.length; i++) {
+        var q = db[i];
+        if(fVal !== 'all' && q.s != parseInt(fVal)) continue;
+        
+        var bg = 'bg-slate-200 hover:bg-slate-300 text-slate-700';
+        if(uAns[i] !== null) bg = 'bg-green-500 text-white font-bold';
+        if(i === curr) bg += ' ring-2 ring-red-600 ring-offset-1 font-black';
+        
+        html += "<button onclick='curr=" + i + ";render();renderPalette()' class='h-9 rounded flex items-center justify-center text-xs transition " + bg + "'>" + (i+1) + "</button>";
+    }
+    grid.innerHTML = html;
+}
+
+function confirmSubmit() {
+    if(confirm('क्या आप 100 प्रश्नों का पूरा टेस्ट सबमिट करना चाहते हैं?')) {
+        clearInterval(tInt);
+        calculateScore();
+    }
+}
+
+function calculateScore() {
+    var tc = 0, tw = 0, tu = 0;
+    var sData = [];
+    for(var x=0; x<SECS.length; x++) {
+        sData.push({n: SECS[x].n, t: SECS[x].t, c: 0, w: 0});
+    }
+    
+    for(var i=0; i<db.length; i++) {
+        var q = db[i];
+        if(uAns[i] === null) { tu++; }
+        else if(uAns[i] === q.a) { tc++; sData[q.s].c++; }
+        else { tw++; sData[q.s].w++; }
+    }
+    
+    var totalScore = (tc * 1) - (tw * 0.25);
+    var accuracy = (tc+tw)>0 ? ((tc/(tc+tw))*100).toFixed(1) : 0;
+    
+    document.getElementById('r-score').innerText = totalScore.toFixed(2) + "/100";
+    document.getElementById('r-acc').innerText = accuracy + "%";
+    document.getElementById('r-cw').innerHTML = "<span class='text-green-600'>" + tc + "</span> / <span class='text-red-500'>" + tw + "</span>";
+    document.getElementById('r-un').innerText = tu;
+    
+    var tbody = "";
+    for(var k=0; k<sData.length; k++) {
+        var s = sData[k];
+        var sc = (s.c*1) - (s.w*0.25);
+        tbody += "<tr class='hover:bg-slate-50 border-b transition'>" +
+            "<td class='p-2.5 font-semibold text-slate-700'>" + s.n + "</td>" +
+            "<td class='p-2.5 text-center font-medium'>" + s.t + "</td>" +
+            "<td class='p-2.5 text-center text-green-600 font-bold'>" + s.c + "</td>" +
+            "<td class='p-2.5 text-center text-red-600 font-bold'>" + s.w + "</td>" +
+            "<td class='p-2.5 text-center font-black bg-slate-50'>" + sc.toFixed(2) + "</td>" +
+        "</tr>";
+    }
+    document.getElementById('r-tbody').innerHTML = tbody;
+    
+    var exps = "";
+    var labels = ['A','B','C','D','E'];
+    for(var i=0; i<db.length; i++) {
+        var q = db[i];
+        var ans = uAns[i];
+        var isC = (ans === q.a);
+        var bgClass = isC ? 'bg-green-50 border-green-200' : (ans === null ? 'bg-white border-slate-200' : 'bg-red-50 border-red-200');
+        
+        var fullOpts = q.o.slice();
+        fullOpts.push("उपर्युक्त में से कोई नहीं (None of the above)");
+        
+        var userT = ans !== null ? labels[ans] + ". " + fullOpts[ans] : 'Not Attempted';
+        
+        exps += "<div class='p-4 border rounded-xl mb-4 " + bgClass + "'>" +
+            "<div class='font-bold text-slate-800 mb-1'>Q" + (i+1) + ". " + q.h.replace(/\n/g, '<br>') + "</div>" +
+            "<div class='text-xs text-slate-500 italic mb-3 pb-2 border-b'>" + q.e.replace(/\n/g, '<br>') + "</div>" +
+            "<div class='grid grid-cols-1 md:grid-cols-2 gap-2 text-sm mb-3'>" +
+                "<div class='p-2 bg-slate-100 rounded border " + (isC ? 'text-green-700 font-bold' : (ans===null ? 'text-slate-500' : 'text-red-600 font-bold')) + "'>" +
+                    "Your Answer: " + userT +
+                "</div>" +
+                "<div class='p-2 bg-green-100 border border-green-300 rounded text-green-800 font-bold'>" +
+                    "Correct: " + labels[q.a] + ". " + fullOpts[q.a] +
+                "</div>" +
+            "</div>" +
+            "<div class='bg-white p-3 border rounded-lg text-sm text-slate-700'>" +
+                "<div class='font-bold mb-1'><i class='fa-solid fa-lightbulb text-amber-500 mr-1'></i> Explanation:</div>" +
+                q.x + "<br><span class='text-xs text-slate-500 italic mt-1 inline-block'>" + q.xe + "</span>" +
+            "</div>" +
+        "</div>";
+    }
+    
+    document.getElementById('exps-list').innerHTML = exps;
+    document.getElementById('res-modal').style.display = "block";
+}
+</script>
+</body>
+</html>
